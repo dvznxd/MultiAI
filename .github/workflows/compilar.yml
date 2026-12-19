@@ -33,6 +33,27 @@ jobs:
       - name: Extrair projeto
         run: unzip -o MultiAI-Android-v2.zip -d source
 
+      - name: Corrigir compatibilidade Java e Kotlin
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("source/app/build.gradle.kts")
+          s = p.read_text()
+          s = s.replace(
+              "    defaultConfig {",
+              """    compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+              defaultConfig {"""
+          )
+          s = s.replace(
+              "\ndependencies {",
+              '\nkotlinOptions { jvmTarget = "17" }\n\ndependencies {'
+          )
+          p.write_text(s)
+          PY
+
       - name: Compilar APK
         run: gradle -p source assembleDebug
 
